@@ -1,6 +1,6 @@
 # SaaS 多租户多应用身份平台 · Spring Boot 后端
 
-SaaS 身份平台的 Java 后端 —— codegen Controller + 手写 Service，对接 PostgreSQL（Flyway 真源在 shared 仓）。
+SaaS 多租户多应用身份平台的 Java 后端 —— codegen Controller + 手写 Service，对接 PostgreSQL（Flyway 真源在 shared 仓）。
 
 本仓为《Spring Boot 从入门到项目实践》（亚马逊电子书）案例二「SaaS 统一身份管理系统」（第 47-56 章）的可运行配套工程，是书稿代码块的 **source of truth**。
 
@@ -51,7 +51,7 @@ mvn spring-boot:run           # 本地起服务
 | 53 | 审计基建：时间戳拦截器与审计字段规范 | `src/main/java/saas/identity/platform/config/AuditTimestampInterceptor.java`、`src/main/java/saas/identity/platform/config/HibernateAuditConfig.java` |
 | 54 | 菜单与权限矩阵：角色授权与有效菜单查询 | `src/main/java/saas/identity/platform/entity/Generated/SysMenu.java`、`src/main/java/saas/identity/platform/repository/SysRoleMenuRepository.java`、`src/main/java/saas/identity/platform/controller/TenantRoleMenusController.java` |
 | 55 | Docker 部署与交付物：从镜像到 VPS 上线 | `Dockerfile`、`deploy/setup-vps.sh`、`deploy/saas-identity-platform-springboot.sh` |
-| 56 | 项目总结：SaaS 身份平台的复盘与运维清单 | — |
+| 56 | 项目总结：SaaS 多租户多应用身份平台的复盘与运维清单 | — |
 
 ### 书二《PostgreSQL DBA 实战：从开发到数据库专家的转型指南》（第二部分）
 
@@ -60,7 +60,7 @@ mvn spring-boot:run           # 本地起服务
 
 | 章 | 章题 | 对应源文件 |
 | :--- | :--- | :--- |
-| 37 | 实战二开卷：SaaS 身份平台的合规分析与容灾架构设计 | `src/main/java/saas/identity/platform/repository/TenantRepository.java` + `src/main/java/saas/identity/platform/controller/TenantMembersController.java` + `src/main/java/saas/identity/platform/repository/SysUserRepository.java` + `src/main/java/saas/identity/platform/repository/SysRoleRepository.java` + `src/main/java/saas/identity/platform/controller/TenantApplicationsController.java` |
+| 37 | 实战二开卷：SaaS 多租户多应用身份平台的合规分析与容灾架构设计 | `src/main/java/saas/identity/platform/repository/TenantRepository.java` + `src/main/java/saas/identity/platform/controller/TenantMembersController.java` + `src/main/java/saas/identity/platform/repository/SysUserRepository.java` + `src/main/java/saas/identity/platform/repository/SysRoleRepository.java` + `src/main/java/saas/identity/platform/controller/TenantApplicationsController.java` |
 | 38 | 实战二第二章：身份平台的数据安全三件套 | `src/main/java/saas/identity/platform/controller/AuthController.java` + `src/main/java/saas/identity/platform/security/JwtIssuer.java` + `src/main/java/saas/identity/platform/config/HibernateAuditConfig.java` + `src/main/java/saas/identity/platform/controller/TenantMembersController.java` + `src/main/java/saas/identity/platform/config/AuditTimestampInterceptor.java` |
 | 39 | 实战二第三章：令牌数据的一致性与跨中心复制 | `src/main/java/saas/identity/platform/controller/OauthController.java` + `src/main/java/saas/identity/platform/repository/OauthCodeRepository.java` + `src/main/java/saas/identity/platform/controller/TokenIssuer.java` + `src/main/java/saas/identity/platform/repository/OauthRefreshTokenRepository.java` + `src/main/java/saas/identity/platform/repository/TenantMemberRepository.java` + `src/main/java/saas/identity/platform/security/TenantContext.java` |
 | 40 | 实战二第四章：全链路压测与故障演练 | `src/main/java/saas/identity/platform/repository/SysMenuRepository.java` + `src/main/java/saas/identity/platform/controller/MeController.java` + `src/main/java/saas/identity/platform/controller/ClientsController.java` |
