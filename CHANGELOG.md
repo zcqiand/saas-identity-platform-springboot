@@ -5,6 +5,20 @@
 
 ## [Unreleased]
 
+- test(controller): **OauthTokenRaceTest 清种子行为收敛**（2026-11-25 人批，
+  saas_dev 空库二度事件·同向风险收敛）——该真 PG 切片测试 @AfterEach 曾用六连
+  `deleteAll()` 清空目标库全部行（含种子；2026-11-25 gate 实测把 saas_test 六表
+  清零）。三点改：① CLIENT_ID 每次运行唯一（`race-console-<uuid>`），不再抢占
+  种子 `saas-console`（原 seed() 里 `findByClientId…delete` 一并删除）；②
+  @AfterEach 改 own-rows 清理——按 CLIENT_ID 圈定 token/code/client 行 +
+  deleteById 圈定本测试种的 user/tenant，种子行零触碰（前后行数对账实证：
+  tenant 3 / sys_user 5 / oauth_client 4 / sys_menu 42 全等）；③ code 值运行
+  唯一，防上轮异常退出残留撞 uk。配套新增守卫 OauthTokenRaceSeedGuardTest
+  （源码扫描钉死该测试类禁 `deleteAll(` 形状，RED→GREEN 过程灯取证）；三个
+  token 仓库补派生查询 `findByClientId`。兄弟仓同步清单：无（rails 先行仓
+  同名测试已核：其 delete_all 为 `where(code:).delete_all` 单行圈定且只读种子
+  client，无同形风险）。
+
 - chore(env): .env.test PG_DATABASE / DATABASE_URL / DATABASE_NAME saas_dev→saas_test
   （2026-11-25 人批立项，saas_dev 空库二度事件防复发②——测试态永不指 _dev；
   既有 PG 真库测试本就连 saas_test，此改令 env 声明与实际一致）。key 集合不变，

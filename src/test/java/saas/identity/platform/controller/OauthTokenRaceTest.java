@@ -57,7 +57,10 @@ import saas.identity.shared.dto.TokenResponse;
 @Transactional(propagation = Propagation.NOT_SUPPORTED)
 class OauthTokenRaceTest {
 
-  private static final String CLIENT_ID = "saas-console";
+  // 2026-11-25 人批（saas_dev 空库二度事件·同向风险收敛）：CLIENT_ID 每次运行唯一——
+  // 绝不触碰种子 client（saas-console 等），清理只按 own-rows 圈定本测试种的行
+  // （守卫 OauthTokenRaceSeedGuardTest 钉死禁 deleteAll 全表清空形状）
+  private static final String CLIENT_ID = "race-console-" + UUID.randomUUID();
 
   /**
    * .env.test 的 DATABASE_URL 是 libpq 形（postgresql://user:pass@host:port/db，gate 注入）， JDBC 驱动只认
@@ -128,9 +131,6 @@ class OauthTokenRaceTest {
     t.setUpdatedAt(OffsetDateTime.now());
     tenantId = tenants.save(t).getId();
 
-    // 共享 saas_test 里其他仓的种子常已写 saas-console（uk_oauth_client_id 唯一键）——先清自己的键再种
-    clients.findByClientId(CLIENT_ID).ifPresent(clients::delete);
-
     OauthClient c = new OauthClient();
     c.setClientId(CLIENT_ID);
     c.setClientSecret("n/a");
@@ -149,12 +149,18 @@ class OauthTokenRaceTest {
 
   @AfterEach
   void clean() {
-    refreshTokens.deleteAll();
-    accessTokens.deleteAll();
-    codes.deleteAll();
-    clients.deleteAll();
-    users.deleteAll();
-    tenants.deleteAll();
+    // own-rows 清理（2026-11-25 人批）：只删本测试种的行（按 CLIENT_ID / userId / tenantId
+    // 圈定），种子行零触碰。deleteAll 全表清空形状已被 OauthTokenRaceSeedGuardTest 钉死。
+    new TransactionTemplate(txm)
+        .executeWithoutResult(
+            status -> {
+              refreshTokens.findByClientId(CLIENT_ID).forEach(refreshTokens::delete);
+              accessTokens.findByClientId(CLIENT_ID).forEach(accessTokens::delete);
+              codes.findByClientId(CLIENT_ID).forEach(codes::delete);
+              clients.findByClientId(CLIENT_ID).ifPresent(clients::delete);
+              users.deleteById(userId);
+              tenants.deleteById(tenantId);
+            });
   }
 
   private void seedRefreshPair(String refreshToken) {
@@ -217,8 +223,10 @@ class OauthTokenRaceTest {
   @Test
   @Fn({"M04.F03.I02"})
   void exchange_replayAfterClaimIsRejected() {
+    // code 值每次运行唯一——上轮异常退出残留行不会撞 uk_oauth_code_code
+    String code = "ac-once-" + UUID.randomUUID();
     OauthCode row = new OauthCode();
-    row.setCode("ac-once");
+    row.setCode(code);
     row.setClientId(CLIENT_ID);
     row.setUserId(userId);
     row.setTenantId(tenantId);
@@ -231,7 +239,7 @@ class OauthTokenRaceTest {
     TokenRequest req = new TokenRequest();
     req.setGrantType(TokenRequest.GrantTypeEnum.AUTHORIZATION_CODE);
     req.setClientId(CLIENT_ID);
-    req.setCode("ac-once");
+    req.setCode(code);
     req.setRedirectUri("http://localhost/callback");
 
     assertEquals(
