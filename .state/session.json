@@ -1,29 +1,25 @@
 {
   "schema": 1,
   "project": "saas-identity-platform-springboot",
-  "current_task": "2026-09-19 family-leftovers wave 收口（Task 6）：本仓待人裁——L4.db.scaffold sys_user 列序漂移（saas_dev vs e79211e 实体对齐 saas_test）",
-  "last_session_at": "2026-09-19",
+  "current_task": "2026-11-25 OauthTokenRaceTest 清种子行为收敛（人批四件套之②）：own-rows 清理 + 守卫测试钉死禁 deleteAll",
+  "last_session_at": "2026-11-25",
   "done": [
-    "S1-S5 扁平成员五修复（TenantMemberUserView/MemberStatusMapper/MemberViewAssembler 新组件）",
-    "SysRoleRepository @Query created_at ASC, id ASC（roles 列表排序对齐 oracle）",
-    "login 未知用户=错密码同 401；refresh 响应不回显 userId/tenantId/clientId",
-    "AuditTimestampInterceptor + shared dto/api 重生成；门禁全绿",
-    "Task 6：定向两轮 FAIL 定性=DB-tier 人裁项；drift 门 git diff 盲区实证登记池项"
+    "2026-11-25: .env.test PG_DATABASE / DATABASE_URL / DATABASE_NAME 三键 saas_dev→saas_test（2026-11-25 人批立项，saas_dev 空库二度事件防复发②；key 集合不变 L0.5 过）；CHANGELOG 同批。gate 10:09 全绿",
+    "2026-11-25: OauthTokenRaceTest 清种子收敛（db26beb）——① CLIENT_ID 运行唯一 race-console-<uuid> 不碰种子 saas-console；② @AfterEach own-rows（findByClientId 圈定 token/code/client + deleteById 圈定 user/tenant，TransactionTemplate 内），种子行零触碰经前后行数对账实证（tenant 3/sys_user 5/oauth_client 4/sys_menu 42 全等）；③ code 值运行唯一防残留撞 uk；④ 新增 OauthTokenRaceSeedGuardTest 源码扫描钉死禁 deleteAll( 形状（RED→GREEN，红灯证据 gate L4 取证 11:15 出红区）；⑤ 三 token 仓库补派生查询 findByClientId。gate 全绿（11:2x）。rails 同名测试已核非同形（where(code:).delete_all 单行圈定），兄弟仓同步清单：无"
   ],
   "next": [
-    "人裁二选一：① saas_dev 重建对齐 e79211e 列序 ② 改实体对齐 saas_dev 现状——落地后 bash scripts/scaffold-entities.sh && git add src/main/java/saas/identity/platform/entity/Generated/ && git commit"
+    "无代码欠账"
   ],
-  "open_questions": [
-    "sys_user 列序：saas_dev 重建 vs 实体改序——需人裁（计划池项）"
-  ],
+  "open_questions": [],
   "dont": [
-    "gate 的 L4.db.scaffold 必须 export DATABASE_URL='postgresql://postgres:qiand68%2B%2B%2B@100.79.128.25:5432/saas_dev'（libpq 格式）；jdbc: 格式 SASL 崩",
+    "真库 pg 切片测试吃 DATABASE_URL（libpq 形），gate 从 .env.test 注入——现在指 saas_test，别改回 _dev",
+    "gate 的 L4.db.scaffold 必须 libpq 格式 URL；jdbc: 格式 SASL 崩",
     "改 Java 后先 mvn spotless:apply 再 gate（L1 会红）",
     "禁止手动 setId（@GeneratedValue）——merge 走乐观锁 StaleObject",
-    "别拿 push-built 库验 migrate 幂等（既有）；另：scaffold 门 git diff 看不到 untracked 生成物——DB 含仓外表时不报 drift（Task 6 R2/R3 实证）"
+    "真 PG 测试类禁 deleteAll/全表清空清理——守卫 OauthTokenRaceSeedGuardTest 已钉死，清理必须 own-rows（findByClientId/deleteById）；写真库测试先看该守卫先例"
   ],
-  "last_gate_passed_at": "2026-09-10T23:00+08:00 (L0-L5 + L4.db.scaffold 全绿)",
+  "last_gate_passed_at": "2026-11-25T11:25+0800 (全绿：L4 含收敛后 OauthTokenRaceTest 2/2 + 守卫 1/1)",
   "active_branch": "master",
-  "ahead_of_origin": "24",
-  "last_session_summary": "Task 6 定向 gate（saas_dev）R2/R3 两轮固定 FAIL L4.db.scaffold：scaffold 产物与 HEAD 不一致（failed_attempts/locked_until 列序）；其余门全绿。--all 内 scaffold PASS 是 git diff 盲区（untracked 生成物不可见，已登记池项）"
+  "ahead_of_origin": "25",
+  "last_session_summary": "OauthTokenRaceTest 清种子收敛收官（db26beb，本地未 push）：own-rows 清理+守卫测试+三仓库 findByClientId；种子行零触碰对账实证。gate 全绿"
 }

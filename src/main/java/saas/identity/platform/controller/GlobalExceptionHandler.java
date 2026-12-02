@@ -52,6 +52,15 @@ public class GlobalExceptionHandler {
     return ResponseEntity.status(HttpStatus.FORBIDDEN).body(err);
   }
 
+  /** 批 16 重建即复用（2026-11-05 人裁）：家族 409 冲突语义（ALREADY_MEMBER / USER_CONFLICT）。 */
+  @ExceptionHandler(ConflictException.class)
+  public ResponseEntity<ErrorResponse> handleConflict(ConflictException e) {
+    ErrorResponse err = new ErrorResponse();
+    err.setCode(e.getCode());
+    err.setMessage(e.getMessage());
+    return ResponseEntity.status(HttpStatus.CONFLICT).body(err);
+  }
+
   /**
    * FK 违反（23503）等约束冲突 → 400。此前裸炸 500 {timestamp,status,error,path}（Spring Boot 默认 error body），与家族
    * ErrorResponse 形状分叉；非法 clientId 写 oauth_*_token 就是这个口子。

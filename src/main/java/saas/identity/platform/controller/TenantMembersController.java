@@ -10,6 +10,7 @@ import java.util.NoSuchElementException;
 import java.util.UUID;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.RestController;
@@ -112,13 +113,45 @@ public class TenantMembersController implements TenantMembersApi {
     if (body == null || body.getUsername() == null || body.getEmail() == null) {
       throw new IllegalArgumentException("username and email are required");
     }
+    UUID tenantUuid = UUID.fromString(tenantId);
     OffsetDateTime now = OffsetDateTime.now();
+
+    // 批 16「重建即复用」（2026-11-05 人工测试反馈 + 人裁，2026-12-02 同步本仓；nextjs
+    // 参照实现同语义）：sys_user 全局唯一，DELETE 成员只摘 tenant_member 不删
+    // sys_user——重加同名用户原实现无条件 INSERT 撞唯一约束 → 500。语义：命中既有
+    // sys_user 时不插新行，直接建 tenant_member 挂上去（body.password 忽略，user id
+    // 保留）→ 201；同租户已是成员 → 409 ALREADY_MEMBER；username/email 分属不同
+    // 用户 → 409 USER_CONFLICT；不存在 → 走下方新建路径。
+    List<SysUser> matched = users.findTop2ByUsernameOrEmail(body.getUsername(), body.getEmail());
+    if (matched.size() > 1) {
+      throw new ConflictException("USER_CONFLICT", "username and email match different users");
+    }
+    if (matched.size() == 1) {
+      SysUser existing = matched.get(0);
+      if (members.findByTenantIdAndUserId(tenantUuid, existing.getId()).isPresent()) {
+        throw new ConflictException("ALREADY_MEMBER", "user is already a member of this tenant");
+      }
+      TenantMember e = new TenantMember();
+      e.setTenantId(tenantUuid);
+      e.setUserId(existing.getId());
+      e.setMemberName(body.getUsername());
+      e.setIsOwner(false);
+      e.setStatus(MemberStatusMapper.DB_ACTIVE);
+      e.setCreatedAt(now);
+      e.setUpdatedAt(now);
+      return ResponseEntity.status(HttpStatus.CREATED).body(toView(members.save(e), existing));
+    }
+
+    // 新建路径：password 必填（复用路径可缺省——契约 password 2026-11-05 改 optional）
+    if (body.getPassword() == null || body.getPassword().isBlank()) {
+      throw new IllegalArgumentException("password is required when creating a new user");
+    }
     SysUser u = new SysUser();
     u.setUsername(body.getUsername());
     u.setEmail(body.getEmail());
     u.setMobile(body.getMobile());
     // 家族 dev 种子约定（同 nextjs）：password 列存 "plain:{password}" 占位。
-    u.setPassword("plain:" + (body.getPassword() == null ? "" : body.getPassword()));
+    u.setPassword("plain:" + body.getPassword());
     u.setStatus(MemberStatusMapper.DB_ACTIVE);
     u.setFailedAttempts(0);
     u.setCreatedAt(now);
@@ -126,14 +159,14 @@ public class TenantMembersController implements TenantMembersApi {
     u = users.save(u);
 
     TenantMember e = new TenantMember();
-    e.setTenantId(UUID.fromString(tenantId));
+    e.setTenantId(tenantUuid);
     e.setUserId(u.getId());
     e.setMemberName(body.getUsername());
     e.setIsOwner(false);
     e.setStatus(MemberStatusMapper.DB_ACTIVE);
     e.setCreatedAt(now);
     e.setUpdatedAt(now);
-    return ResponseEntity.ok(toView(members.save(e), u));
+    return ResponseEntity.status(HttpStatus.CREATED).body(toView(members.save(e), u));
   }
 
   @Override

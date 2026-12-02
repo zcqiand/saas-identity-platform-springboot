@@ -17,7 +17,8 @@ public class CreateSysUserRequest {
 
   private String username;
 
-  private String password;
+  @JsonInclude(JsonInclude.Include.NON_NULL)
+  private @Nullable String password;
 
   @JsonInclude(JsonInclude.Include.NON_NULL)
   private @Nullable String email;
@@ -30,9 +31,8 @@ public class CreateSysUserRequest {
   }
 
   /** Constructor with only required parameters */
-  public CreateSysUserRequest(String username, String password) {
+  public CreateSysUserRequest(String username) {
     this.username = username;
-    this.password = password;
   }
 
   public CreateSysUserRequest username(String username) {
@@ -58,7 +58,7 @@ public class CreateSysUserRequest {
     this.username = username;
   }
 
-  public CreateSysUserRequest password(String password) {
+  public CreateSysUserRequest password(@Nullable String password) {
     this.password = password;
     return this;
   }
@@ -68,16 +68,15 @@ public class CreateSysUserRequest {
    *
    * @return password
    */
-  @NotNull
   @Size(min = 8, max = 256)
-  @Schema(name = "password", requiredMode = Schema.RequiredMode.REQUIRED)
+  @Schema(name = "password", requiredMode = Schema.RequiredMode.NOT_REQUIRED)
   @JsonProperty("password")
-  public String getPassword() {
+  public @Nullable String getPassword() {
     return password;
   }
 
   @JsonProperty("password")
-  public void setPassword(String password) {
+  public void setPassword(@Nullable String password) {
     this.password = password;
   }
 

@@ -4,6 +4,11 @@
 
 
 ## [Unreleased]
+- feat(M00.F02.I02 / M01.F05.I01)：**批16/18 语义同步本仓**（2026-12-02，nextjs 参照实现同语义；TDD 红证据 L4 2026-12-02T23:53 在案）——
+  ①重建即复用：POST members 命中既有 sys_user（username/email 精确）不插新行、建 tenant_member 挂靠（body.password 忽略、user id 保留）→ **201**（原 200 同批翻 201，家族 CT 严格断言）；同租户已在册 → 409 ALREADY_MEMBER；username/email 分属两用户 → 409 USER_CONFLICT（新 ConflictException + GlobalExceptionHandler 409 映射）；无命中且无 password → 400（新建路径仍必填）。
+  ②GET /admin/users 平台级模糊搜索（M01.F05.I01）：query contains 大小写不敏感 username/email，page 0 基、pageSize 缺省 20 上限 100，家族排序 created_at DESC + id ASC tiebreak，Page 信封，DTO 无 password 不泄凭据。新 SysUserRepository 派生查询两件（findTop2ByUsernameOrEmail / findByUsernameIgnoreCaseContainingOrEmailIgnoreCaseContaining）。
+  测试：TenantMembersCreateRelinkTest 4 例 + AdminUsersControllerTest 3 例（@Fn 锚 M00.F02.I02 / M01.F05.I01）。剩余欠账：aspnetcore / rails 未同步（在册）。**本批实装与 CT 比对面收窄联动**（CT M96.F02.I78/I79 比对面=已落地仓，springboot 入面即自动扩回）。
+- chore(gen-shared 2026-12-02)：marker 刷至 shared 5012195（REQ-2026-038 契约补登消费侧对齐——openapi-generator 产物新增 AdminUsersApi 接口 + AdminUsersListSysUsers200Response DTO + CreateSysUserRequest.password 改 optional；~~本仓服务端未实现 GET /admin/users~~ 同批 feat 实装，欠账清偿）。family marker 收敛批成员（nextjs 主批同节奏）。
 
 - test(controller): **OauthTokenRaceTest 清种子行为收敛**（2026-11-25 人批，
   saas_dev 空库二度事件·同向风险收敛）——该真 PG 切片测试 @AfterEach 曾用六连
