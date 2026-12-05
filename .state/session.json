@@ -1,25 +1,13 @@
 {
-  "schema": 1,
-  "project": "saas-identity-platform-springboot",
-  "current_task": "2026-11-25 OauthTokenRaceTest 清种子行为收敛（人批四件套之②）：own-rows 清理 + 守卫测试钉死禁 deleteAll",
-  "last_session_at": "2026-11-25",
+  "current_task": "admin-users 全链批收官（2026-12-03，commit fe2e800）",
   "done": [
-    "2026-11-25: .env.test PG_DATABASE / DATABASE_URL / DATABASE_NAME 三键 saas_dev→saas_test（2026-11-25 人批立项，saas_dev 空库二度事件防复发②；key 集合不变 L0.5 过）；CHANGELOG 同批。gate 10:09 全绿",
-    "2026-11-25: OauthTokenRaceTest 清种子收敛（db26beb）——① CLIENT_ID 运行唯一 race-console-<uuid> 不碰种子 saas-console；② @AfterEach own-rows（findByClientId 圈定 token/code/client + deleteById 圈定 user/tenant，TransactionTemplate 内），种子行零触碰经前后行数对账实证（tenant 3/sys_user 5/oauth_client 4/sys_menu 42 全等）；③ code 值运行唯一防残留撞 uk；④ 新增 OauthTokenRaceSeedGuardTest 源码扫描钉死禁 deleteAll( 形状（RED→GREEN，红灯证据 gate L4 取证 11:15 出红区）；⑤ 三 token 仓库补派生查询 findByClientId。gate 全绿（11:2x）。rails 同名测试已核非同形（where(code:).delete_all 单行圈定），兄弟仓同步清单：无"
+    "fe2e800：AdminUsersController（GET /api/v1/admin/users contains 模糊搜索 Page 信封）+ ConflictException→409（GlobalExceptionHandler）+ TenantMembersController relink 重写（重建即复用语义）+ AdminUsersApi/orval 模型 17 文件 + 2 测试 + CHANGELOG；gate 全绿（重启 live 5105 须全 JWT env，ADR-0019 fail-fast）"
   ],
-  "next": [
-    "无代码欠账"
-  ],
+  "next": "无代码欠账。挂账：batch-16/18 同步债另批",
   "open_questions": [],
   "dont": [
-    "真库 pg 切片测试吃 DATABASE_URL（libpq 形），gate 从 .env.test 注入——现在指 saas_test，别改回 _dev",
-    "gate 的 L4.db.scaffold 必须 libpq 格式 URL；jdbc: 格式 SASL 崩",
-    "改 Java 后先 mvn spotless:apply 再 gate（L1 会红）",
-    "禁止手动 setId（@GeneratedValue）——merge 走乐观锁 StaleObject",
-    "真 PG 测试类禁 deleteAll/全表清空清理——守卫 OauthTokenRaceSeedGuardTest 已钉死，清理必须 own-rows（findByClientId/deleteById）；写真库测试先看该守卫先例"
+    "起服务 DATABASE_URL 用 jdbc: 形 + JWT_SIGNING_KEY/JWT_ISSUER/JWT_AUDIENCE/JWT_TTL_SECONDS 全键（ADR-0019 缺键即炸）；SERVER_PORT=5105",
+    "改 Java 先 mvn spotless:apply 再 gate；真库测试清理 own-rows 禁 deleteAll（守卫测试钉死）"
   ],
-  "last_gate_passed_at": "2026-11-25T11:25+0800 (全绿：L4 含收敛后 OauthTokenRaceTest 2/2 + 守卫 1/1)",
-  "active_branch": "master",
-  "ahead_of_origin": "25",
-  "last_session_summary": "OauthTokenRaceTest 清种子收敛收官（db26beb，本地未 push）：own-rows 清理+守卫测试+三仓库 findByClientId；种子行零触碰对账实证。gate 全绿"
+  "active_branch": "master"
 }

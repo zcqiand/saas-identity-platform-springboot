@@ -4,6 +4,18 @@
 
 
 ## [Unreleased]
+- fix(M00.F01)：**tenant status 读侧两态转正**（2026-12-05 人裁批，plan
+  `2026-12-05-tenant-status-two-state.md` Task 4）——全家族统一 smallint
+  **1=active / 0=suspended**，读侧 `n==1→ACTIVE，其余→SUSPENDED`
+  （AdminTenantsController.toDto L96 原恒 ACTIVE quirk 退役，老行 2/3 重浇前读
+  suspended=严格两态语义下正确）；写侧已是 ACTIVE→1/else→0 本批不动；契约枚举
+  TenantStatus(active|suspended) 不动。测试：AdminTenantsControllerTest 新增
+  status 0/3/1 构造行三态读回断言（@MockBean 构造行承载，不依赖重浇库值），
+  TDD 红证据 L4 2026-12-05T19:51:44+0800（expected suspended but was active）。
+  兄弟仓同步清单（同批 2026-12-05 人裁）：shared（灌库映射 tenant 专用两态 +
+  ADR）/ nextjs（两路由读写 1/0）/ contract-test（种子锚断言）/ fastapi /
+  rails / laravel（读侧 quirk 转正）/ aspnetcore / django（读写两侧 1/0）。
+  本仓无「恒 ACTIVE」误导性注记（grep 在案），DB 重浇与 saas_prod UPDATE 待批另批。
 - feat(M00.F02.I02 / M01.F05.I01)：**批16/18 语义同步本仓**（2026-12-02，nextjs 参照实现同语义；TDD 红证据 L4 2026-12-02T23:53 在案）——
   ①重建即复用：POST members 命中既有 sys_user（username/email 精确）不插新行、建 tenant_member 挂靠（body.password 忽略、user id 保留）→ **201**（原 200 同批翻 201，家族 CT 严格断言）；同租户已在册 → 409 ALREADY_MEMBER；username/email 分属两用户 → 409 USER_CONFLICT（新 ConflictException + GlobalExceptionHandler 409 映射）；无命中且无 password → 400（新建路径仍必填）。
   ②GET /admin/users 平台级模糊搜索（M01.F05.I01）：query contains 大小写不敏感 username/email，page 0 基、pageSize 缺省 20 上限 100，家族排序 created_at DESC + id ASC tiebreak，Page 信封，DTO 无 password 不泄凭据。新 SysUserRepository 派生查询两件（findTop2ByUsernameOrEmail / findByUsernameIgnoreCaseContainingOrEmailIgnoreCaseContaining）。

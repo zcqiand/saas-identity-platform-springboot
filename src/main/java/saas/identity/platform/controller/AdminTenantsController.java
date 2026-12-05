@@ -93,7 +93,13 @@ public class AdminTenantsController implements AdminTenantsApi {
     d.setId(e.getId());
     d.setTenantKey(e.getTenantKey());
     d.setName(e.getName());
-    d.setStatus(e.getStatus() == null ? null : saas.identity.shared.dto.TenantStatus.ACTIVE);
+    // tenant status 两态（2026-12-05 人裁）：smallint 1=active / 0=suspended，读侧非 1 即停用
+    d.setStatus(
+        e.getStatus() == null
+            ? null
+            : (e.getStatus() == 1
+                ? saas.identity.shared.dto.TenantStatus.ACTIVE
+                : saas.identity.shared.dto.TenantStatus.SUSPENDED));
     d.setCreatedAt(e.getCreatedAt());
     d.setUpdatedAt(e.getUpdatedAt());
     return d;

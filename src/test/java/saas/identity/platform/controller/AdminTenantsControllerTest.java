@@ -56,6 +56,36 @@ class AdminTenantsControllerTest {
         .andExpect(jsonPath("$.total").value(1));
   }
 
+  // 2026-12-05 人裁批：tenant status 两态转正 1=active / 0=suspended（读侧 n==1→ACTIVE，其余→SUSPENDED）
+  @Test
+  @WithMockUser(roles = "platform_admin")
+  void listTenants_status0_andLegacyNonOne_readSuspended() throws Exception {
+    Tenant suspended = new Tenant();
+    suspended.setId(UUID.randomUUID());
+    suspended.setTenantKey("initech");
+    suspended.setName("Initech");
+    suspended.setStatus((short) 0);
+    Tenant legacy = new Tenant();
+    legacy.setId(UUID.randomUUID());
+    legacy.setTenantKey("legacy3");
+    legacy.setName("Legacy 3");
+    legacy.setStatus((short) 3);
+    Tenant active = new Tenant();
+    active.setId(UUID.randomUUID());
+    active.setTenantKey("acme");
+    active.setName("ACME Inc");
+    active.setStatus((short) 1);
+
+    when(tenants.findAll(any(PageRequest.class)))
+        .thenReturn(new PageImpl<>(List.of(suspended, legacy, active), PageRequest.of(0, 20), 3));
+
+    mvc.perform(get("/api/v1/admin/tenants"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.items[0].status").value("suspended"))
+        .andExpect(jsonPath("$.items[1].status").value("suspended"))
+        .andExpect(jsonPath("$.items[2].status").value("active"));
+  }
+
   @Test
   @WithMockUser(roles = "platform_admin")
   void createTenant_returns201_withCreatedBody() throws Exception {
