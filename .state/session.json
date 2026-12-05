@@ -1,13 +1,17 @@
 {
-  "current_task": "admin-users 全链批收官（2026-12-03，commit fe2e800）",
+  "current_task": "tenant 两态收敛批收官（2026-12-05，ADR-0057，commit 15943ad）",
   "done": [
-    "fe2e800：AdminUsersController（GET /api/v1/admin/users contains 模糊搜索 Page 信封）+ ConflictException→409（GlobalExceptionHandler）+ TenantMembersController relink 重写（重建即复用语义）+ AdminUsersApi/orval 模型 17 文件 + 2 测试 + CHANGELOG；gate 全绿（重启 live 5105 须全 JWT env，ADR-0019 fail-fast）"
+    "15943ad：AdminTenantsController toDto 读侧两态转正（status==1 → ACTIVE，否则 SUSPENDED，恒 ACTIVE quirk 退役）；写侧已 1/0 不动；quirk 注记清除；红先证据在案；gate L0-L5 exit 0；CHANGELOG 同步清单"
   ],
   "next": "无代码欠账。挂账：batch-16/18 同步债另批",
-  "open_questions": [],
-  "dont": [
-    "起服务 DATABASE_URL 用 jdbc: 形 + JWT_SIGNING_KEY/JWT_ISSUER/JWT_AUDIENCE/JWT_TTL_SECONDS 全键（ADR-0019 缺键即炸）；SERVER_PORT=5105",
-    "改 Java 先 mvn spotless:apply 再 gate；真库测试清理 own-rows 禁 deleteAll（守卫测试钉死）"
+  "open_questions": [
+    "prod UPDATE 待人批（ADR-0057 收官件，见 shared session.json）"
   ],
-  "active_branch": "master"
+  "dont": [
+    "起服务 DATABASE_URL 用 jdbc: 形 + JWT 全键（ADR-0019 fail-fast）；SERVER_PORT=5105",
+    "改 Java 先 mvn spotless:apply 再 gate；真库测试清理 own-rows 禁 deleteAll"
+  ],
+  "last_gate_passed_at": "2026-12-05 (L0-L5 全绿)",
+  "active_branch": "master",
+  "last_session_summary": "两态批 T4 读侧转正 15943ad"
 }
