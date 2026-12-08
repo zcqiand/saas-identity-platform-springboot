@@ -2,8 +2,6 @@ package saas.identity.platform.controller;
 
 // @impl M00.F02.I01 — book anchor (xr-know-007)
 
-// @impl M00.F02.I06 — book anchor (xr-know-007)
-
 import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.NoSuchElementException;
@@ -24,21 +22,18 @@ import saas.identity.platform.security.TenantGuard;
 import saas.identity.shared.api.TenantMembersApi;
 import saas.identity.shared.dto.CreateSysUserRequest;
 import saas.identity.shared.dto.SetTenantMemberRolesRequest;
-import saas.identity.shared.dto.SysUserStatus;
 import saas.identity.shared.dto.TenantMemberStatus;
 import saas.identity.shared.dto.TenantMemberUserView;
-import saas.identity.shared.dto.TenantMemberView;
 import saas.identity.shared.dto.TenantMembersChangeTenantUserStatusRequest;
-import saas.identity.shared.dto.TenantMembersInviteTenantUserRequest;
 import saas.identity.shared.dto.TenantMembersListTenantUsers200Response;
 import saas.identity.shared.dto.UpdateSysUserRequest;
 
 /**
- * M00.F02 租户成员 CRUD + 邀请 + 状态切换 + M01.F02 角色绑定。
+ * M00.F02 租户成员 CRUD + 状态切换 + M01.F02 角色绑定。
  *
  * <p>ADR-0032（2026-09-12）：成员 list/create/get/patch/put-roles/patch-status 六端点改扁平 {@link
  * TenantMemberUserView}，路径参数 {userId} 语义 = sys_user.id（经 tenant_member.tenant_id + user_id 寻址，不再是
- * tenant_member.id）。invitations 端点保持嵌套 TenantMemberView 不动（同家族裁决）。
+ * tenant_member.id）。invitations 端点已退役（2026-12-08 人裁①，shared op 移除全家族回放）。
  */
 @RestController
 @Transactional
@@ -229,41 +224,9 @@ public class TenantMembersController implements TenantMembersApi {
     return ResponseEntity.ok(toView(e, loadUser(e)));
   }
 
-  @Override
-  public ResponseEntity<TenantMemberView> tenantMembersInviteTenantUser(
-      String tenantId, TenantMembersInviteTenantUserRequest body) {
-    tenantGuard.verifyPathTenant(tenantId);
-    // I42 方案 C：邀请建真 sys_user（status=2 invited）+ member（status=1 active）。
-    // email 缺失 fail-fast 400（ADR-0019：禁止兜底字面量）。
-    // ADR-0032：invitations 保持嵌套 TenantMemberView 不动。
-    String email = body == null || body.getEmail() == null ? "" : body.getEmail().trim();
-    if (email.isEmpty()) {
-      throw new IllegalArgumentException("email is required");
-    }
-    OffsetDateTime now = OffsetDateTime.now();
-    SysUser u = new SysUser();
-    // 禁止手动 setId（@GeneratedValue UUID）—— merge 会当 detached 走乐观锁
-    // （ObjectOptimisticLockingFailureException，memory: springboot-write-path-double-bug）。
-    u.setUsername(email); // 家族约定：invitation 的 username = email（memberName 同源）
-    u.setPassword(""); // notNull 列；受邀用户尚无凭据
-    u.setEmail(email);
-    u.setStatus(MemberStatusMapper.DB_INVITED);
-    u.setFailedAttempts(0);
-    u.setCreatedAt(now);
-    u.setUpdatedAt(now);
-    u = users.save(u);
-
-    TenantMember e = new TenantMember();
-    e.setTenantId(UUID.fromString(tenantId));
-    e.setUserId(u.getId());
-    e.setMemberName(email); // 家族约定：invitation 响应 memberName = username（= email）
-    e.setIsOwner(false);
-    e.setStatus(
-        MemberStatusMapper.DB_ACTIVE); // member 立即 active（I42 oracle：user=invited, member=active）
-    e.setCreatedAt(now);
-    e.setUpdatedAt(now);
-    return ResponseEntity.ok(toNestedView(members.save(e), u));
-  }
+  // invitations 端点已退役（2026-12-08 人裁①，shared op 随契约 0aa9bf7 移除全家族回放；
+  // 替代形态=「搜索选人直建」POST members）。tenantMembersInviteTenantUser 与嵌套
+  // TenantMemberView 组装（toNestedView/mapSysUserStatusEnum）一并摘除。
 
   @Override
   public ResponseEntity<TenantMemberUserView> tenantMembersAssignTenantMemberRoles(
@@ -330,44 +293,6 @@ public class TenantMembersController implements TenantMembersApi {
   }
 
   // 5.13-①：mapSysUserStatus（sys_user.status 三值字典）随 PATCH body.status 改写逻辑一并删除。
-
-  // ==== invitations 专用：嵌套 TenantMemberView（ADR-0032 保持不动） ====
-
-  private TenantMemberView toNestedView(TenantMember e, SysUser u) {
-    TenantMemberView v = new TenantMemberView();
-    saas.identity.shared.dto.TenantMember tm = new saas.identity.shared.dto.TenantMember();
-    tm.setId(e.getId());
-    tm.setTenantId(e.getTenantId());
-    tm.setUserId(e.getUserId());
-    tm.setMemberName(e.getMemberName());
-    tm.setIsOwner(e.getIsOwner());
-    tm.setStatus(MemberStatusMapper.fromDb(e.getStatus()));
-    tm.setCreatedAt(e.getCreatedAt());
-    tm.setUpdatedAt(e.getUpdatedAt());
-    v.setMember(tm);
-    saas.identity.shared.dto.SysUser du = new saas.identity.shared.dto.SysUser();
-    du.setId(u.getId());
-    du.setUsername(u.getUsername());
-    du.setEmail(u.getEmail());
-    du.setMobile(u.getMobile());
-    du.setStatus(mapSysUserStatusEnum(u.getStatus()));
-    du.setFailedAttempts(u.getFailedAttempts());
-    du.setLockedUntil(u.getLockedUntil());
-    du.setCreatedAt(u.getCreatedAt());
-    du.setUpdatedAt(u.getUpdatedAt());
-    v.setUser(du);
-    v.setRoles(List.of());
-    return v;
-  }
-
-  private static SysUserStatus mapSysUserStatusEnum(Short db) {
-    if (db == null) {
-      return SysUserStatus.DISABLED;
-    }
-    return switch (db.intValue()) {
-      case 1 -> SysUserStatus.ACTIVE;
-      case 2 -> SysUserStatus.INVITED;
-      default -> SysUserStatus.DISABLED;
-    };
-  }
+  // 2026-12-08：toNestedView/mapSysUserStatusEnum（嵌套 TenantMemberView 组装）随 invitations
+  // 端点退役一并删除（人裁①，唯一消费方）。
 }

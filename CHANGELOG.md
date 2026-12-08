@@ -4,6 +4,21 @@
 
 
 ## [Unreleased]
+- refactor(contract 回放 2026-12-08 人裁①③批)：**invitations 退役 + oauth authorize
+  scope 必填**，shared 0aa9bf7（Phase A）回放本仓。
+  ①shared op `POST /tenants/{tenantId}/members/invitations`（M00.F02.I06）移除
+  （nextjs 缺失 405 阻塞 flutter，人裁按退役处理）——regen 后 `TenantMembersApi.java`
+  无 invitations 方法，生成 DTO 删 `TenantMember` / `TenantMemberView` /
+  `TenantMembersInviteTenantUserRequest` 三件（I42 嵌套 view 仅 invitations 消费）；
+  手写 `TenantMembersController` 删 `tenantMembersInviteTenantUser` override /
+  toNestedView / mapSysUserStatusEnum，@impl M00.F02.I06 锚随退。
+  ②shared `AuthorizeCodeRequest.scope` optional→required（`@minLength(1)`）——regen
+  后 DTO `@NotNull @Schema(requiredMode = REQUIRED)`，`@Valid @RequestBody` +
+  既有 GlobalExceptionHandler `MethodArgumentNotValidException`→400 拒于验证层，
+  控制器零改动。测试全绿（OauthTokenRaceTest 需 .env.test 真 PG，门注入）。
+  兄弟仓同步清单（同批回放）：shared（主批）/ nextjs（零改动）/ rails / laravel /
+  fastapi / kotlin / aspnetcore / contract-test / flutter（codegen + 邀请 UI 移除）；
+  go / django 探明零改动。
 - chore(cors): SAAS_CORS_ALLOWED_ORIGINS 白名单补 saas-angular prod origin（2026-12-07，
   angular 进切换器七栈注册表前置件，lab-nextjs 30cdb3d / lab-rules 3cf4a3e 同款形状）。
   saas-angular SPA prod 浏览器可切换直连本后端（切换器 knownBackendsFor prod 域名表）。

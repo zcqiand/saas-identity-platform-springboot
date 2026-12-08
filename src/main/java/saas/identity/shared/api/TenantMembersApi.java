@@ -24,9 +24,7 @@ import saas.identity.shared.dto.ErrorResponse;
 import saas.identity.shared.dto.SetTenantMemberRolesRequest;
 import saas.identity.shared.dto.TenantMemberStatus;
 import saas.identity.shared.dto.TenantMemberUserView;
-import saas.identity.shared.dto.TenantMemberView;
 import saas.identity.shared.dto.TenantMembersChangeTenantUserStatusRequest;
-import saas.identity.shared.dto.TenantMembersInviteTenantUserRequest;
 import saas.identity.shared.dto.TenantMembersListTenantUsers200Response;
 import saas.identity.shared.dto.UpdateSysUserRequest;
 
@@ -266,51 +264,6 @@ public interface TenantMembersApi {
       @Parameter(name = "userId", description = "", required = true, in = ParameterIn.PATH)
           @PathVariable("userId")
           String userId);
-
-  String PATH_TENANT_MEMBERS_INVITE_TENANT_USER = "/api/v1/tenants/{tenantId}/members/invitations";
-
-  /**
-   * POST /api/v1/tenants/{tenantId}/members/invitations
-   *
-   * @param tenantId (required)
-   * @param tenantMembersInviteTenantUserRequest (required)
-   * @return The request has succeeded. (status code 200) or An unexpected error response. (status
-   *     code 200)
-   */
-  @Operation(
-      operationId = "tenantMembersInviteTenantUser",
-      tags = {"tenant-members"},
-      responses = {
-        @ApiResponse(
-            responseCode = "200",
-            description = "The request has succeeded.",
-            content = {
-              @Content(
-                  mediaType = "application/json",
-                  schema = @Schema(implementation = TenantMemberView.class))
-            }),
-        @ApiResponse(
-            responseCode = "default",
-            description = "An unexpected error response.",
-            content = {
-              @Content(
-                  mediaType = "application/json",
-                  schema = @Schema(implementation = ErrorResponse.class))
-            })
-      })
-  @RequestMapping(
-      method = RequestMethod.POST,
-      value = TenantMembersApi.PATH_TENANT_MEMBERS_INVITE_TENANT_USER,
-      produces = {"application/json"},
-      consumes = {"application/json"})
-  ResponseEntity<TenantMemberView> tenantMembersInviteTenantUser(
-      @Parameter(name = "tenantId", description = "", required = true, in = ParameterIn.PATH)
-          @PathVariable("tenantId")
-          String tenantId,
-      @Parameter(name = "TenantMembersInviteTenantUserRequest", description = "", required = true)
-          @Valid
-          @RequestBody
-          TenantMembersInviteTenantUserRequest tenantMembersInviteTenantUserRequest);
 
   String PATH_TENANT_MEMBERS_LIST_TENANT_USERS = "/api/v1/tenants/{tenantId}/members";
 

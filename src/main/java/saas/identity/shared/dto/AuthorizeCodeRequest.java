@@ -1,7 +1,6 @@
 package saas.identity.shared.dto;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
-import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonValue;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -54,8 +53,7 @@ public class AuthorizeCodeRequest {
 
   private ResponseTypeEnum responseType;
 
-  @JsonInclude(JsonInclude.Include.NON_NULL)
-  private @Nullable String scope;
+  private String scope;
 
   private String state;
 
@@ -65,10 +63,15 @@ public class AuthorizeCodeRequest {
 
   /** Constructor with only required parameters */
   public AuthorizeCodeRequest(
-      String clientId, String redirectUri, ResponseTypeEnum responseType, String state) {
+      String clientId,
+      String redirectUri,
+      ResponseTypeEnum responseType,
+      String scope,
+      String state) {
     this.clientId = clientId;
     this.redirectUri = redirectUri;
     this.responseType = responseType;
+    this.scope = scope;
     this.state = state;
   }
 
@@ -139,7 +142,7 @@ public class AuthorizeCodeRequest {
     this.responseType = responseType;
   }
 
-  public AuthorizeCodeRequest scope(@Nullable String scope) {
+  public AuthorizeCodeRequest scope(String scope) {
     this.scope = scope;
     return this;
   }
@@ -149,14 +152,16 @@ public class AuthorizeCodeRequest {
    *
    * @return scope
    */
-  @Schema(name = "scope", requiredMode = Schema.RequiredMode.NOT_REQUIRED)
+  @NotNull
+  @Size(min = 1)
+  @Schema(name = "scope", requiredMode = Schema.RequiredMode.REQUIRED)
   @JsonProperty("scope")
-  public @Nullable String getScope() {
+  public String getScope() {
     return scope;
   }
 
   @JsonProperty("scope")
-  public void setScope(@Nullable String scope) {
+  public void setScope(String scope) {
     this.scope = scope;
   }
 
