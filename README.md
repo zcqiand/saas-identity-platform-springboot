@@ -1,5 +1,7 @@
 # SaaS 多租户多应用身份平台 · Spring Boot 后端
 
+简体中文 | [繁體中文](README.zh-TW.md) | [English](README.en.md) | [日本語](README.ja.md)
+
 SaaS 多租户多应用身份平台的 Java 后端 —— codegen Controller + 手写 Service，对接 PostgreSQL（Flyway 真源在 shared 仓）。
 
 本仓为《Spring Boot 从入门到项目实践》（亚马逊电子书）案例二「SaaS 统一身份管理系统」（第 47-56 章）的可运行配套工程，是书稿代码块的 **source of truth**。
