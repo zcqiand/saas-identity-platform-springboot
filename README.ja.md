@@ -1,6 +1,6 @@
 # SaaS マルチテナント・マルチアプリケーション ID プラットフォーム · Spring Boot バックエンド
 
-[简体中文](README.md) | [繁體中文](README.zh-TW.md) | [English](README.en.md) | 日本語
+[English](README.md) | [简体中文](README.zh-CN.md) | [繁體中文](README.zh-TW.md) | 日本語
 
 SaaS マルチテナント・マルチアプリケーション ID プラットフォームの Java バックエンド —— codegen Controller + 手書き Service で構成し、PostgreSQL に接続します（Flyway の真実源は shared リポジトリにあります）。
 
