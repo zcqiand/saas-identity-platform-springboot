@@ -4,6 +4,13 @@
 
 
 ## [Unreleased]
+- ci(contract-baseline): **contract-baseline job 接线——本仓 vs nextjs 基准比对双闸
+  （REQ-2026-046，2026-12-15 人裁）**——job 形状照 saas-fastapi 正典镜像（ephemeral PG
+  saas_p2_test + sibling clone shared/nextjs/contract-test + shared migrate/seed +
+  nextjs :5101 + 本仓 :5105 双起服 + CT 全量 `CONTRACT_TARGETS=nextjs,springboot`）；
+  deploy.needs 扩双闸 `[test, contract-baseline]`；本仓起服=java -jar fat jar
+  （Dockerfile ENTRYPOINT 同款）+ DB 三件套（DATABASE_URL jdbc 形式 + USER + PASSWORD，
+  缺一即 health 假活 DOWN）；本地盘点 219/219 全绿（2026-12-17 Task 14）。
 - refactor(contract 回放 2026-12-08 人裁①③批)：**invitations 退役 + oauth authorize
   scope 必填**，shared 0aa9bf7（Phase A）回放本仓。
   ①shared op `POST /tenants/{tenantId}/members/invitations`（M00.F02.I06）移除
