@@ -4,6 +4,7 @@
 
 
 ## [Unreleased]
+- chore(tree): **M00.F02.I06/I07 树行翻废弃（2026-12-08 人裁① invitations 链全家族退役的树面收口，2026-12-28 批 C 挂账清偿）**——人批 tree-change 提案（废弃类人裁，令牌单笔 Edit 翻行），代码面 2026-12-08 回放批已退役在库（零 invitations 残留）。门 L5 exit 0（71 条引用完整）。兄弟仓同步：邀请链树面收口 12 仓满格收官（miniprogram/angular/react/flutter 先行批 + 本批 8 仓）。
 - chore(gen-shared): marker 刷至 shared ff07347（2026-12-28 CT SSOT §3 staleness 收账）——本批 shared i18n 种子 B 案推进的机械连带，gen 复跑生成物零 diff，仅补 marker 同步账。
 - chore(gen-shared): marker 刷至 shared 47ad8c1（2026-12-22 CT SSOT §3 staleness 零 diff 收账批）——invitations 死模型清理镜像已随 0aa9bf7 回放波在库，gen 复跑生成物零 diff（openapi-generator 全链复跑），仅补 marker 同步账。本仓门 2026-12-22 收工 --all run3 轮 rc=0（树字节不变）。
 - ci(contract-baseline): **contract-baseline job 接线——本仓 vs nextjs 基准比对双闸
