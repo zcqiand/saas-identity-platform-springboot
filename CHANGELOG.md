@@ -4,6 +4,7 @@
 
 
 ## [Unreleased]
+- chore(gen-shared): marker 刷至 shared ff07347（2026-12-28 CT SSOT §3 staleness 收账）——本批 shared i18n 种子 B 案推进的机械连带，gen 复跑生成物零 diff，仅补 marker 同步账。
 - chore(gen-shared): marker 刷至 shared 47ad8c1（2026-12-22 CT SSOT §3 staleness 零 diff 收账批）——invitations 死模型清理镜像已随 0aa9bf7 回放波在库，gen 复跑生成物零 diff（openapi-generator 全链复跑），仅补 marker 同步账。本仓门 2026-12-22 收工 --all run3 轮 rc=0（树字节不变）。
 - ci(contract-baseline): **contract-baseline job 接线——本仓 vs nextjs 基准比对双闸
   （REQ-2026-046，2026-12-15 人裁）**——job 形状照 saas-fastapi 正典镜像（ephemeral PG
